@@ -1,14 +1,20 @@
 #include "panelwindow.hpp"
 
-#include <QMetaObject>
 #include <QQmlEngine>
 
 #include "wlrlayershell.hpp"
 
 QQuickItem* PanelWindow::s_compositor = nullptr;
+QList<PanelWindow*> PanelWindow::s_instances;
 
 void PanelWindow::setCompositor(QQuickItem* compositor) {
     s_compositor = compositor;
+    if (!s_compositor)
+        return;
+    for (PanelWindow* panel : std::as_const(s_instances)) {
+        if (panel && panel->m_completed)
+            panel->attachToCompositor();
+    }
 }
 
 PanelWindow::PanelWindow(QObject* parent)
@@ -16,6 +22,7 @@ PanelWindow::PanelWindow(QObject* parent)
     , m_contentItem(new QQuickItem())
     , m_anchors(new PanelAnchors(this))
     , m_surfaceFormat(new PanelSurfaceFormat(this)) {
+    s_instances.append(this);
     QQmlEngine::setObjectOwnership(m_contentItem, QQmlEngine::CppOwnership);
     connect(m_contentItem, &QQuickItem::widthChanged, this, &PanelWindow::widthChanged);
     connect(m_contentItem, &QQuickItem::heightChanged, this, &PanelWindow::heightChanged);
@@ -26,6 +33,7 @@ PanelWindow::PanelWindow(QObject* parent)
 }
 
 PanelWindow::~PanelWindow() {
+    s_instances.removeAll(this);
     delete m_contentItem;
 }
 
@@ -123,11 +131,12 @@ void PanelWindow::attachToCompositor() {
         layerValue = attached->layer();
     }
 
-    QMetaObject::invokeMethod(
-        s_compositor,
-        "attachItem",
-        Q_ARG(QVariant, QVariant::fromValue(m_contentItem)),
-        Q_ARG(QVariant, QVariant::fromValue(layerValue)));
+    m_contentItem->setParentItem(s_compositor);
+    m_contentItem->setZ(static_cast<qreal>(layerValue) * 10.0);
+
+    connect(s_compositor, &QQuickItem::widthChanged, this, &PanelWindow::syncGeometry, Qt::UniqueConnection);
+    connect(s_compositor, &QQuickItem::heightChanged, this, &PanelWindow::syncGeometry, Qt::UniqueConnection);
+    syncGeometry();
 }
 
 void PanelWindow::syncGeometry() {

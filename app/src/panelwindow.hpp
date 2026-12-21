@@ -138,6 +138,7 @@ private:
     static void clearData(QQmlListProperty<QObject>* list);
 
     static QQuickItem* s_compositor;
+    static QList<PanelWindow*> s_instances;
 
     QQuickItem* m_contentItem = nullptr;
     PanelAnchors* m_anchors = nullptr;
