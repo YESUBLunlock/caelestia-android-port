@@ -20,13 +20,7 @@ if(CAELESTIA_BUILD_M3SHAPES AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../third_par
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../third_party/m3shapes" "${CMAKE_BINARY_DIR}/m3shapes")
 endif()
 
-# Native C++ + QML module for Quickshell.Wayland (provides real QML_ATTACHED WlrLayershell.*)
-set_source_files_properties(
-    shim/Quickshell/Wayland/WlrLayer.qml
-    shim/Quickshell/Wayland/WlrKeyboardFocus.qml
-    shim/Quickshell/Wayland/ExclusionMode.qml
-    PROPERTIES QT_QML_SINGLETON_TYPE TRUE
-)
+# Native C++ + QML module for Quickshell.Wayland (QML_ATTACHED WlrLayershell.* + Q_ENUM_NS WlrLayer/WlrKeyboardFocus/ExclusionMode)
 qt_add_qml_module(quickshell-wayland
     URI Quickshell.Wayland
     VERSION 1.0
@@ -35,9 +29,6 @@ qt_add_qml_module(quickshell-wayland
         src/wlrlayershell.hpp
         src/wlrlayershell.cpp
     QML_FILES
-        shim/Quickshell/Wayland/WlrLayer.qml
-        shim/Quickshell/Wayland/WlrKeyboardFocus.qml
-        shim/Quickshell/Wayland/ExclusionMode.qml
         shim/Quickshell/Wayland/ScreencopyView.qml
         shim/Quickshell/Wayland/WlSessionLock.qml
         shim/Quickshell/Wayland/WlSessionLockSurface.qml

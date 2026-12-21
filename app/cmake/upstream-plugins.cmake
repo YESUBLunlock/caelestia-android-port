@@ -13,6 +13,11 @@ endif()
 # Extra Qt6 components required by caelestia-lib (utils/config) and caelestia-util
 find_package(Qt6 6.10 REQUIRED COMPONENTS Network Sql Multimedia)
 
+# NDK r27 libc++ workaround: std::optional<QJsonObject>::value_or({}) fails template deduction
+file(READ "${CAELESTIA_LIB_DIR}/src/config/config.cpp" CAELESTIA_LIB_CONFIG_CPP)
+string(REPLACE "value_or({})" "value_or(QJsonObject{})" CAELESTIA_LIB_CONFIG_CPP "${CAELESTIA_LIB_CONFIG_CPP}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/patched/caelestia_lib_config.cpp" "${CAELESTIA_LIB_CONFIG_CPP}")
+
 # 1. Slim Android build of caelestia::caelestia (only pure-Qt src/utils and src/config)
 add_library(caelestia-android-lib STATIC
     "${CAELESTIA_LIB_DIR}/src/utils/cache.cpp"
@@ -23,7 +28,7 @@ add_library(caelestia-android-lib STATIC
     "${CAELESTIA_LIB_DIR}/src/utils/process.cpp"
     "${CAELESTIA_LIB_DIR}/include/caelestia/utils/filewatcher.hpp"
     "${CAELESTIA_LIB_DIR}/src/config/apps.cpp"
-    "${CAELESTIA_LIB_DIR}/src/config/config.cpp"
+    "${CMAKE_CURRENT_BINARY_DIR}/patched/caelestia_lib_config.cpp"
     "${CAELESTIA_LIB_DIR}/src/config/paths.cpp"
     "${CAELESTIA_LIB_DIR}/src/config/scheme.cpp"
     "${CAELESTIA_LIB_DIR}/src/config/theme.cpp"

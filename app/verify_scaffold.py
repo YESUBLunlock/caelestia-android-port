@@ -73,7 +73,7 @@ def main() -> int:
         qmldir_modules[mod_name] = syms
 
     # Native C++ QML types exported directly by quickshell-core / quickshell-wayland
-    all_provided_symbols.update({"PanelWindow", "WlrLayershell"})
+    all_provided_symbols.update({"PanelWindow", "WlrLayershell", "WlrLayer", "WlrKeyboardFocus", "ExclusionMode"})
 
     missing_qs = [m for m in expected_qs_modules if m not in qmldir_modules]
     missing_cs = [m for m in expected_caelestia_shims if m not in qmldir_modules]

@@ -52,3 +52,37 @@ public:
 
     static WlrLayershellAttached* qmlAttachedProperties(QObject* object);
 };
+
+namespace WlrLayer {
+Q_NAMESPACE
+QML_ELEMENT
+enum Layer {
+    Background = 0,
+    Bottom = 1,
+    Top = 2,
+    Overlay = 3,
+};
+Q_ENUM_NS(Layer)
+} // namespace WlrLayer
+
+namespace WlrKeyboardFocus {
+Q_NAMESPACE
+QML_ELEMENT
+enum Focus {
+    None = 0,
+    Exclusive = 1,
+    OnDemand = 2,
+};
+Q_ENUM_NS(Focus)
+} // namespace WlrKeyboardFocus
+
+namespace ExclusionMode {
+Q_NAMESPACE
+QML_ELEMENT
+enum Mode {
+    Normal = 0,
+    Ignore = 1,
+    Auto = 2,
+};
+Q_ENUM_NS(Mode)
+} // namespace ExclusionMode
