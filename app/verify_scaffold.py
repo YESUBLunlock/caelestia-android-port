@@ -101,11 +101,11 @@ def main() -> int:
     if missing_palette:
         errors.append(f"Colours.qml missing palette properties: {missing_palette}")
 
-    # 4. Check all QML, C++, and Kotlin files under app/ for balanced delimiters
+    # 4. Check all QML, C++, Kotlin, and Java files under app/ for balanced delimiters
     qml_files = sorted(APP.rglob("*.qml"))
     cpp_files = sorted(list(APP.rglob("*.cpp")) + list(APP.rglob("*.hpp")))
-    kt_files = sorted(APP.rglob("*.kt"))
-    for p in qml_files + cpp_files + kt_files:
+    jvm_files = sorted(list(APP.rglob("*.kt")) + list(APP.rglob("*.java")))
+    for p in qml_files + cpp_files + jvm_files:
         check_balanced(p, p.read_text(encoding="utf-8"))
 
     # 5. Validate AndroidManifest.xml and styles.xml
@@ -197,7 +197,7 @@ def main() -> int:
     print(f"QS shims     : {len(expected_qs_modules) - len(missing_qs)}/{len(expected_qs_modules)} modules; {len(audited_symbols) - len(missing_symbols)}/{len(audited_symbols)} audited symbols mapped")
     print(f"Caelestia    : {len(expected_caelestia_shims) - len(missing_cs)}/{len(expected_caelestia_shims)} shim modules; {len(palette_names) - len(missing_palette)}/{len(palette_names)} palette colours (palette + tPalette)")
     print(f"CMake paths  : {cmake_refs} app refs, {up_refs} upstream/lib refs verified")
-    print(f"Files checked: {len(qml_files)} QML, {len(cpp_files)} C++/HPP, {len(kt_files)} Kotlin")
+    print(f"Files checked: {len(qml_files)} QML, {len(cpp_files)} C++/HPP, {len(jvm_files)} JVM")
     print(f"Workflow YAML: {yaml_mode}")
     for w in warnings:
         print(f"WARN: {w}")
