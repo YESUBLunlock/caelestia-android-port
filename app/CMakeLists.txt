@@ -36,6 +36,7 @@ qt_add_qml_module(quickshell-wayland
         shim/Quickshell/Wayland/IdleMonitor.qml
         shim/Quickshell/Wayland/Region.qml
 )
+target_include_directories(quickshell-wayland PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(quickshell-wayland PRIVATE Qt6::Core Qt6::Qml Qt6::Quick)
 
 # Native C++ + QML module for Quickshell core (provides real C++ PanelWindow with bool anchors)
@@ -73,6 +74,7 @@ qt_add_qml_module(quickshell-core
     DEPENDENCIES
         Quickshell.Wayland
 )
+target_include_directories(quickshell-core PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(quickshell-core PRIVATE Qt6::Core Qt6::Qml Qt6::Quick quickshell-wayland)
 
 # Main application executable (Android APK shared lib via qt_add_executable on Android)

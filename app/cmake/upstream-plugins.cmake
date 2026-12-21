@@ -109,6 +109,7 @@ qt_add_qml_module(caelestia-core
         "${UPSTREAM_DIR}/plugin/src/Caelestia/circularbuffer.hpp"
 )
 caelestia_expose_prefix(caelestia-core core "${UPSTREAM_DIR}/plugin/src/Caelestia")
+target_include_directories(caelestia-core PRIVATE "${UPSTREAM_DIR}/plugin/src/Caelestia")
 target_compile_definitions(caelestia-core PRIVATE CAELESTIA_VERSION="android-0.1.0")
 target_link_libraries(caelestia-core PUBLIC
     caelestia-util
@@ -137,6 +138,7 @@ qt_add_qml_module(caelestia-blobs
         "${UPSTREAM_DIR}/plugin/src/Caelestia/Blobs/blobmaterial.cpp"
         "${UPSTREAM_DIR}/plugin/src/Caelestia/Blobs/blobmaterial.hpp"
 )
+target_include_directories(caelestia-blobs PRIVATE "${UPSTREAM_DIR}/plugin/src/Caelestia/Blobs")
 target_link_libraries(caelestia-blobs PRIVATE caelestia-pch Qt6::Core Qt6::Qml Qt6::Quick)
 qt_add_shaders(caelestia-blobs "blob_shaders"
     BATCHABLE OPTIMIZED NOHLSL NOMSL
@@ -176,6 +178,7 @@ qt_add_qml_module(caelestia-settings
         "${UPSTREAM_DIR}/plugin/src/Caelestia/Settings/changebatcher.hpp"
 )
 caelestia_expose_prefix(caelestia-settings settings "${UPSTREAM_DIR}/plugin/src/Caelestia/Settings")
+target_include_directories(caelestia-settings PRIVATE "${UPSTREAM_DIR}/plugin/src/Caelestia/Settings")
 target_link_libraries(caelestia-settings PUBLIC
     caelestia-util
     caelestia::caelestia
@@ -198,6 +201,7 @@ qt_add_qml_module(caelestia-state
         Caelestia.Settings
 )
 caelestia_expose_prefix(caelestia-state state "${UPSTREAM_DIR}/plugin/src/Caelestia/State")
+target_include_directories(caelestia-state PRIVATE "${UPSTREAM_DIR}/plugin/src/Caelestia/State")
 target_link_libraries(caelestia-state PUBLIC caelestia-settings caelestia-pch Qt6::Core Qt6::Qml)
 
 # 7. Caelestia.Config
@@ -246,6 +250,7 @@ qt_add_qml_module(caelestia-config
         Caelestia.Settings
 )
 caelestia_expose_prefix(caelestia-config config "${UPSTREAM_DIR}/plugin/src/Caelestia/Config")
+target_include_directories(caelestia-config PRIVATE "${UPSTREAM_DIR}/plugin/src/Caelestia/Config")
 target_link_libraries(caelestia-config PUBLIC
     Qt6::Gui
     Qt6::Quick
@@ -287,6 +292,7 @@ qt_add_qml_module(caelestia-i18n
         Caelestia.Config
 )
 caelestia_expose_prefix(caelestia-i18n i18n "${UPSTREAM_DIR}/plugin/src/Caelestia/I18n")
+target_include_directories(caelestia-i18n PRIVATE "${UPSTREAM_DIR}/plugin/src/Caelestia/I18n")
 target_link_libraries(caelestia-i18n PRIVATE caelestia-util caelestia-config caelestia-pch Qt6::Core Qt6::Qml)
 
 # 9. Caelestia.Shaders (30 GLSL 300es shaders)
@@ -297,6 +303,7 @@ qt_add_qml_module(caelestia-shaders
     SOURCES
         "${UPSTREAM_DIR}/plugin/src/Caelestia/Shaders/shaders.hpp"
 )
+target_include_directories(caelestia-shaders PRIVATE "${UPSTREAM_DIR}/plugin/src/Caelestia/Shaders")
 target_link_libraries(caelestia-shaders PRIVATE caelestia-pch Qt6::Core Qt6::Qml Qt6::Gui caelestia-config)
 qt_add_shaders(caelestia-shaders "caelestia_shaders"
     BATCHABLE OPTIMIZED NOHLSL NOMSL
