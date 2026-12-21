@@ -132,6 +132,14 @@ target_link_libraries(caelestia-android PRIVATE
 
 if(CAELESTIA_BUILD_M3SHAPES AND TARGET m3shapes)
     target_link_libraries(caelestia-android PRIVATE m3shapes)
+    target_compile_definitions(caelestia-android PRIVATE CAELESTIA_WITH_M3SHAPES=1)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/upstream-ui/M3ShapeBadge.qml")
+        qt_add_resources(caelestia-android "m3shapes_ui"
+            PREFIX "/caelestia"
+            FILES
+                upstream-ui/M3ShapeBadge.qml
+        )
+    endif()
 endif()
 
 if(CAELESTIA_BUILD_UPSTREAM_PLUGINS)
@@ -140,6 +148,13 @@ if(CAELESTIA_BUILD_UPSTREAM_PLUGINS)
         ${CAELESTIA_UPSTREAM_PLUGIN_TARGETS}
     )
     target_compile_definitions(caelestia-android PRIVATE CAELESTIA_WITH_UPSTREAM_PLUGINS=1)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/upstream-ui/BlobsFrame.qml")
+        qt_add_resources(caelestia-android "upstream_blobs_ui"
+            PREFIX "/caelestia"
+            FILES
+                upstream-ui/BlobsFrame.qml
+        )
+    endif()
 endif()
 
 if(ANDROID)

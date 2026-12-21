@@ -179,7 +179,65 @@ QtObject {
 
     function commit() { committed = true; }
     function reset() { committed = true; }
-    function setScheme(s, f, doCommit) { scheme = s; flavour = f || "default"; committed = doCommit !== false; }
+    function setScheme(s, f, doCommit) {
+        scheme = s;
+        flavour = f || "default";
+        committed = doCommit !== false;
+        setPreset(s);
+    }
+
+    function setPreset(name) {
+        const presets = {
+            "caelestia": {
+                bg: "#0E1218", surf: "#121720", cont: "#1A222E", contHi: "#222B39",
+                pri: "#A7C8FF", priCont: "#1D4478", sec: "#B9C8DF", ter: "#DCB7D8",
+                onSurf: "#E3E8F0", onVar: "#B2BDCE", out: "#3B4657", suc: "#8CD6A8"
+            },
+            "catppuccin": {
+                bg: "#11111B", surf: "#181825", cont: "#1E1E2E", contHi: "#313244",
+                pri: "#CBA6F7", priCont: "#453363", sec: "#89B4FA", ter: "#F5C2E7",
+                onSurf: "#CDD6F4", onVar: "#A6ADC8", out: "#45475A", suc: "#A6E3A1"
+            },
+            "rosepine": {
+                bg: "#191724", surf: "#1F1D2E", cont: "#26233A", contHi: "#312E4A",
+                pri: "#EBBCBA", priCont: "#5A3B42", sec: "#9CCFD8", ter: "#C4A7E7",
+                onSurf: "#E0DEF4", onVar: "#908CAA", out: "#403D52", suc: "#31748F"
+            },
+            "gruvbox": {
+                bg: "#1D2021", surf: "#282828", cont: "#32302F", contHi: "#3C3836",
+                pri: "#FE8019", priCont: "#5C3A1E", sec: "#FABD2F", ter: "#B8BB26",
+                onSurf: "#EBDBB2", onVar: "#BDAE93", out: "#504945", suc: "#B8BB26"
+            }
+        };
+        const p = presets[name] || presets["caelestia"];
+        scheme = presets[name] ? name : "caelestia";
+
+        palette.background = p.bg;
+        palette.surface = p.surf;
+        palette.surfaceContainer = p.cont;
+        palette.surfaceContainerHigh = p.contHi;
+        palette.primary = p.pri;
+        palette.primaryContainer = p.priCont;
+        palette.secondary = p.sec;
+        palette.tertiary = p.ter;
+        palette.onSurface = p.onSurf;
+        palette.onSurfaceVariant = p.onVar;
+        palette.outlineVariant = p.out;
+        palette.success = p.suc;
+
+        tPalette.background = Qt.alpha(p.bg, 0.88);
+        tPalette.surface = Qt.alpha(p.surf, 0.86);
+        tPalette.surfaceContainer = p.cont;
+        tPalette.surfaceContainerHigh = p.contHi;
+        tPalette.primary = p.pri;
+        tPalette.primaryContainer = p.priCont;
+        tPalette.secondary = p.sec;
+        tPalette.tertiary = p.ter;
+        tPalette.onSurface = p.onSurf;
+        tPalette.onSurfaceVariant = p.onVar;
+        tPalette.outlineVariant = p.out;
+        tPalette.success = p.suc;
+    }
     function setFlavour(f, doCommit) { flavour = f; committed = doCommit !== false; }
     function setMode(m, doCommit) { mode = m; committed = doCommit !== false; }
 
