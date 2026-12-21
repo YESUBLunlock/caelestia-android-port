@@ -78,9 +78,75 @@ void AndroidBridge::refreshStatus() {
         "(Landroid/content/Context;)Z",
         ctx.object());
 
+    m_mediaVolume = QJniObject::callStaticMethod<jint>(
+        "dev/caelestia/android/CaelestiaBridge",
+        "getMediaVolumePercent",
+        "(Landroid/content/Context;)I",
+        ctx.object()) / 100.0;
+
+    m_mediaMuted = QJniObject::callStaticMethod<jboolean>(
+        "dev/caelestia/android/CaelestiaBridge",
+        "isMediaMuted",
+        "(Landroid/content/Context;)Z",
+        ctx.object());
+
+    const QJniObject net = QJniObject::callStaticObjectMethod(
+        "dev/caelestia/android/CaelestiaBridge",
+        "getNetworkType",
+        "(Landroid/content/Context;)Ljava/lang/String;",
+        ctx.object());
+    if (net.isValid())
+        m_networkType = net.toString();
+
+    m_memUsedMb = QJniObject::callStaticMethod<jint>(
+        "dev/caelestia/android/CaelestiaBridge",
+        "getMemoryUsedMb",
+        "(Landroid/content/Context;)I",
+        ctx.object());
+
+    m_memTotalMb = QJniObject::callStaticMethod<jint>(
+        "dev/caelestia/android/CaelestiaBridge",
+        "getMemoryTotalMb",
+        "(Landroid/content/Context;)I",
+        ctx.object());
+
+    m_storageUsedGb = QJniObject::callStaticMethod<jdouble>(
+        "dev/caelestia/android/CaelestiaBridge",
+        "getStorageUsedGb",
+        "(Landroid/content/Context;)D",
+        ctx.object());
+
+    m_storageTotalGb = QJniObject::callStaticMethod<jdouble>(
+        "dev/caelestia/android/CaelestiaBridge",
+        "getStorageTotalGb",
+        "(Landroid/content/Context;)D",
+        ctx.object());
+
+    m_notificationAccessGranted = QJniObject::callStaticMethod<jboolean>(
+        "dev/caelestia/android/CaelestiaBridge",
+        "isNotificationAccessGranted",
+        "(Landroid/content/Context;)Z",
+        ctx.object());
+
+    QVariantList nextNotifs;
+    const QJniObject notifJson = QJniObject::callStaticObjectMethod(
+        "dev/caelestia/android/CaelestiaBridge",
+        "getNotificationsJson",
+        "()Ljava/lang/String;");
+    if (notifJson.isValid()) {
+        const QJsonDocument doc = QJsonDocument::fromJson(notifJson.toString().toUtf8());
+        for (const QJsonValue& v : doc.array())
+            nextNotifs.append(v.toObject().toVariantMap());
+    }
+    m_notifications = nextNotifs;
+
     emit homeAliasChanged();
     emit desktopModeChanged();
     emit batteryChanged();
+    emit audioChanged();
+    emit networkChanged();
+    emit resourcesChanged();
+    emit notificationsChanged();
 #endif
 }
 
@@ -180,6 +246,22 @@ bool AndroidBridge::switchToFallbackLauncher() {
 #endif
 }
 
+bool AndroidBridge::openNotificationAccessSettings() {
+#ifdef Q_OS_ANDROID
+    const QJniObject ctx = QNativeInterface::QAndroidApplication::context();
+    if (!ctx.isValid())
+        return false;
+    return QJniObject::callStaticMethod<jboolean>(
+        "dev/caelestia/android/CaelestiaBridge",
+        "openNotificationAccessSettings",
+        "(Landroid/content/Context;)Z",
+        ctx.object());
+#else
+    emit toastRequested(QStringLiteral("Notifications"), QStringLiteral("Access settings unavailable on desktop"));
+    return false;
+#endif
+}
+
 void AndroidBridge::setBrightness(double value) {
     const double clamped = qBound(0.05, value, 1.0);
     if (qFuzzyCompare(m_brightness, clamped))
@@ -197,6 +279,45 @@ void AndroidBridge::setBrightness(double value) {
     }
 #endif
     emit brightnessChanged();
+}
+
+void AndroidBridge::setMediaVolume(double value) {
+    const double clamped = qBound(0.0, value, 1.0);
+    if (qFuzzyCompare(m_mediaVolume, clamped))
+        return;
+    m_mediaVolume = clamped;
+    if (m_mediaVolume > 0.0 && m_mediaMuted)
+        m_mediaMuted = false;
+#ifdef Q_OS_ANDROID
+    const QJniObject ctx = QNativeInterface::QAndroidApplication::context();
+    if (ctx.isValid()) {
+        QJniObject::callStaticMethod<void>(
+            "dev/caelestia/android/CaelestiaBridge",
+            "setMediaVolumePercent",
+            "(Landroid/content/Context;I)V",
+            ctx.object(),
+            static_cast<jint>(qRound(clamped * 100.0)));
+    }
+#endif
+    emit audioChanged();
+}
+
+void AndroidBridge::setMediaMuted(bool muted) {
+    if (m_mediaMuted == muted)
+        return;
+    m_mediaMuted = muted;
+#ifdef Q_OS_ANDROID
+    const QJniObject ctx = QNativeInterface::QAndroidApplication::context();
+    if (ctx.isValid()) {
+        QJniObject::callStaticMethod<void>(
+            "dev/caelestia/android/CaelestiaBridge",
+            "setMediaMuted",
+            "(Landroid/content/Context;Z)V",
+            ctx.object(),
+            static_cast<jboolean>(muted));
+    }
+#endif
+    emit audioChanged();
 }
 
 void AndroidBridge::copyToClipboard(const QString& text) {
@@ -225,6 +346,15 @@ QString AndroidBridge::execShimmedCommand(const QStringList& command) {
         }
         return QStringLiteral("%1%").arg(qRound(m_brightness * 100.0));
     }
+    if (bin == QLatin1String("nmcli")) {
+        if (m_networkType == QLatin1String("wifi"))
+            return QStringLiteral("*:100:Android-WiFi:WPA2\n");
+        if (m_networkType == QLatin1String("cellular"))
+            return QStringLiteral("*:80:Cellular:LTE\n");
+        if (m_networkType == QLatin1String("ethernet"))
+            return QStringLiteral("*:100:Ethernet:wired\n");
+        return {};
+    }
     if (bin == QLatin1String("wl-copy")) {
         if (command.size() >= 2)
             copyToClipboard(command.mid(1).join(' '));
@@ -246,7 +376,7 @@ QString AndroidBridge::execShimmedCommand(const QStringList& command) {
     if (bin == QLatin1String("hyprctl")) {
         return QStringLiteral("{}");
     }
-    if (bin == QLatin1String("ddcutil") || bin == QLatin1String("asdbctl") || bin == QLatin1String("nmcli")) {
+    if (bin == QLatin1String("ddcutil") || bin == QLatin1String("asdbctl")) {
         return {};
     }
     return {};

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 
 QtObject {
     property bool keepOnReload: true
@@ -7,6 +8,6 @@ QtObject {
     property bool bodyImagesSupported: true
     property bool imageSupported: true
     property bool persistenceSupported: true
-    property var trackedNotifications: []
+    property var trackedNotifications: Quickshell.bridge ? Quickshell.bridge.notifications : []
     signal notification(var notification)
 }

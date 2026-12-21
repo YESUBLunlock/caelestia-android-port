@@ -1,6 +1,7 @@
 package dev.caelestia.android
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -9,7 +10,12 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import android.media.AudioManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.BatteryManager
+import android.os.Environment
+import android.os.StatFs
 import android.provider.Settings
 import org.json.JSONArray
 import org.json.JSONObject
@@ -178,4 +184,125 @@ object CaelestiaBridge {
             activity.window.attributes = lp
         }
     }
+
+    // --- P1: AudioManager (media volume / mute) ---
+
+    @JvmStatic
+    fun getMediaVolumePercent(context: Context): Int {
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return 50
+        val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        val cur = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+        return (cur * 100 / max).coerceIn(0, 100)
+    }
+
+    @JvmStatic
+    fun setMediaVolumePercent(context: Context, percent: Int) {
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        val target = (percent.coerceIn(0, 100) * max + 50) / 100
+        try {
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+        } catch (_: Throwable) {
+        }
+    }
+
+    @JvmStatic
+    fun isMediaMuted(context: Context): Boolean {
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        return try {
+            am.isStreamMute(AudioManager.STREAM_MUSIC) ||
+                am.getStreamVolume(AudioManager.STREAM_MUSIC) == 0
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    @JvmStatic
+    fun setMediaMuted(context: Context, muted: Boolean) {
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        try {
+            val dir = if (muted) AudioManager.ADJUST_MUTE else AudioManager.ADJUST_UNMUTE
+            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, dir, 0)
+        } catch (_: Throwable) {
+        }
+    }
+
+    // --- P1: ConnectivityManager (network type) ---
+
+    @JvmStatic
+    fun getNetworkType(context: Context): String {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            ?: return "none"
+        val net = cm.activeNetwork ?: return "none"
+        val caps = cm.getNetworkCapabilities(net) ?: return "none"
+        return when {
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ethernet"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
+            else -> "none"
+        }
+    }
+
+    // --- P1: Memory & Storage (ActivityManager + StatFs) ---
+
+    @JvmStatic
+    fun getMemoryTotalMb(context: Context): Int {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return 0
+        val mi = ActivityManager.MemoryInfo()
+        am.getMemoryInfo(mi)
+        return (mi.totalMem / (1024L * 1024L)).toInt()
+    }
+
+    @JvmStatic
+    fun getMemoryUsedMb(context: Context): Int {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return 0
+        val mi = ActivityManager.MemoryInfo()
+        am.getMemoryInfo(mi)
+        return ((mi.totalMem - mi.availMem).coerceAtLeast(0L) / (1024L * 1024L)).toInt()
+    }
+
+    @JvmStatic
+    fun getStorageTotalGb(context: Context): Double {
+        return try {
+            val st = StatFs(Environment.getDataDirectory().path)
+            st.totalBytes / (1024.0 * 1024.0 * 1024.0)
+        } catch (_: Throwable) {
+            0.0
+        }
+    }
+
+    @JvmStatic
+    fun getStorageUsedGb(context: Context): Double {
+        return try {
+            val st = StatFs(Environment.getDataDirectory().path)
+            (st.totalBytes - st.availableBytes).coerceAtLeast(0L) / (1024.0 * 1024.0 * 1024.0)
+        } catch (_: Throwable) {
+            0.0
+        }
+    }
+
+    // --- P1: Notifications (NotificationListenerService) ---
+
+    @JvmStatic
+    fun isNotificationAccessGranted(context: Context): Boolean {
+        val flat = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")
+            ?: return false
+        return flat.contains(context.packageName)
+    }
+
+    @JvmStatic
+    fun openNotificationAccessSettings(context: Context): Boolean {
+        return try {
+            val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    @JvmStatic
+    fun getNotificationsJson(): String = CaelestiaNotificationListener.getNotificationsJson()
 }

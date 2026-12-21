@@ -134,6 +134,13 @@ def main() -> int:
                     warnings.append(".HomeAlias should default to android:enabled='false'")
                 for cat in alias.findall("./intent-filter/category"):
                     cats_alias.add(cat.get(f"{ns}name", ""))
+            notif_svc_ok = False
+            for svc in app_el.findall("service"):
+                if svc.get(f"{ns}name", "") == ".CaelestiaNotificationListener":
+                    if svc.get(f"{ns}permission", "") == "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE":
+                        notif_svc_ok = True
+            if not notif_svc_ok:
+                errors.append("AndroidManifest.xml missing .CaelestiaNotificationListener service with BIND_NOTIFICATION_LISTENER_SERVICE")
         if "android.intent.category.LAUNCHER" not in cats_launcher:
             errors.append("MainActivity missing CATEGORY_LAUNCHER")
         if "android.intent.category.HOME" not in cats_alias:

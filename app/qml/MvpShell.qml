@@ -11,6 +11,14 @@ ShellRoot {
     property string toastText: ""
 
     Timer {
+        id: refreshTimer
+        interval: 5000
+        repeat: true
+        running: true
+        onTriggered: AndroidBridge.refreshStatus()
+    }
+
+    Timer {
         id: toastTimer
         interval: 2200
         onTriggered: root.toastText = ""
@@ -109,7 +117,7 @@ ShellRoot {
             anchors.topMargin: 18
             anchors.horizontalCenter: parent.horizontalCenter
             height: 44
-            width: Math.min(parent.width - 32, barRow.implicitWidth + 32)
+            width: Math.min(parent.width - 24, barRow.implicitWidth + 30)
             radius: 22
             color: "#CC182230"
             border.color: "#334760"
@@ -118,36 +126,54 @@ ShellRoot {
             RowLayout {
                 id: barRow
                 anchors.centerIn: parent
-                spacing: 16
+                spacing: 13
 
                 Text {
                     text: "Caelestia"
                     color: "#B9D4FF"
-                    font.pixelSize: 14
+                    font.pixelSize: 13
                     font.bold: true
+                }
+
+                Text {
+                    text: AndroidBridge.networkType === "wifi" ? "WIFI"
+                        : AndroidBridge.networkType === "cellular" ? "5G"
+                        : AndroidBridge.networkType === "ethernet" ? "ETH"
+                        : "OFF"
+                    color: AndroidBridge.networkType === "none" ? "#8E99A8" : "#9EE0B5"
+                    font.pixelSize: 12
+                }
+
+                Text {
+                    text: AndroidBridge.mediaMuted ? "MUTE" : ("VOL " + Math.round(AndroidBridge.mediaVolume * 100) + "%")
+                    color: "#D3DEEE"
+                    font.pixelSize: 12
                 }
 
                 Text {
                     text: "BAT " + AndroidBridge.batteryPercent + "%" + (AndroidBridge.batteryCharging ? "+" : "")
                     color: "#E3EBF5"
-                    font.pixelSize: 13
+                    font.pixelSize: 12
                 }
 
                 Text {
                     text: "Apps"
                     color: "#8EC0FF"
-                    font.pixelSize: 13
+                    font.pixelSize: 12
                     MouseArea {
                         anchors.fill: parent
                         anchors.margins: -8
-                        onClicked: root.drawerOpen = !root.drawerOpen
+                        onClicked: {
+                            AndroidBridge.refreshStatus();
+                            root.drawerOpen = !root.drawerOpen;
+                        }
                     }
                 }
 
                 Text {
                     text: "OEM"
                     color: "#F3B07A"
-                    font.pixelSize: 13
+                    font.pixelSize: 12
                     MouseArea {
                         anchors.fill: parent
                         anchors.margins: -8
@@ -158,7 +184,7 @@ ShellRoot {
         }
     }
 
-    // Overlay Drawer (App Launcher + Dual Desktop Controls)
+    // Overlay Drawer (Dual Desktop + System Controls + Notifications + App Launcher)
     PanelWindow {
         id: overlayLayer
         visible: root.drawerOpen || root.toastText !== ""
@@ -179,8 +205,8 @@ ShellRoot {
 
             Rectangle {
                 anchors.centerIn: parent
-                width: Math.min(parent.width - 36, 420)
-                height: Math.min(parent.height - 120, 560)
+                width: Math.min(parent.width - 28, 430)
+                height: Math.min(parent.height - 96, 650)
                 radius: 28
                 color: "#161E2B"
                 border.color: "#2E3F57"
@@ -188,22 +214,22 @@ ShellRoot {
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 20
-                    spacing: 14
+                    anchors.margins: 18
+                    spacing: 11
 
                     RowLayout {
                         Layout.fillWidth: true
                         Text {
-                            text: "Dual Desktop & Apps"
+                            text: "Dual Desktop & Control"
                             color: "#EAF1FA"
-                            font.pixelSize: 18
+                            font.pixelSize: 17
                             font.bold: true
                             Layout.fillWidth: true
                         }
                         Text {
                             text: "Close"
                             color: "#8EC0FF"
-                            font.pixelSize: 14
+                            font.pixelSize: 13
                             MouseArea {
                                 anchors.fill: parent
                                 anchors.margins: -6
@@ -212,14 +238,15 @@ ShellRoot {
                         }
                     }
 
+                    // Dual Desktop Controls
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: 10
+                        spacing: 8
 
                         Rectangle {
                             Layout.fillWidth: true
-                            height: 38
-                            radius: 19
+                            height: 36
+                            radius: 18
                             color: AndroidBridge.isHomeAliasEnabled ? "#2A4C7C" : "#243044"
                             Text {
                                 anchors.centerIn: parent
@@ -235,8 +262,8 @@ ShellRoot {
 
                         Rectangle {
                             Layout.fillWidth: true
-                            height: 38
-                            radius: 19
+                            height: 36
+                            radius: 18
                             color: "#243044"
                             Text {
                                 anchors.centerIn: parent
@@ -251,12 +278,139 @@ ShellRoot {
                         }
                     }
 
+                    // System Controls: Volume & Brightness
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 82
+                        radius: 18
+                        color: "#1E293B"
+                        border.color: "#2F4059"
+                        border.width: 1
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 10
+                            spacing: 6
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 8
+                                Text {
+                                    text: "VOL " + Math.round(AndroidBridge.mediaVolume * 100) + "%"
+                                    color: "#D8E2F0"
+                                    font.pixelSize: 12
+                                    Layout.preferredWidth: 70
+                                }
+                                Rectangle {
+                                    width: 34; height: 24; radius: 12; color: "#2D3E57"
+                                    Text { anchors.centerIn: parent; text: "-"; color: "#EAF1FA"; font.pixelSize: 14 }
+                                    MouseArea { anchors.fill: parent; onClicked: AndroidBridge.setMediaVolume(AndroidBridge.mediaVolume - 0.1) }
+                                }
+                                Rectangle {
+                                    width: 34; height: 24; radius: 12; color: "#2D3E57"
+                                    Text { anchors.centerIn: parent; text: "+"; color: "#EAF1FA"; font.pixelSize: 14 }
+                                    MouseArea { anchors.fill: parent; onClicked: AndroidBridge.setMediaVolume(AndroidBridge.mediaVolume + 0.1) }
+                                }
+                                Rectangle {
+                                    Layout.fillWidth: true; height: 24; radius: 12
+                                    color: AndroidBridge.mediaMuted ? "#6E3A46" : "#2D3E57"
+                                    Text { anchors.centerIn: parent; text: AndroidBridge.mediaMuted ? "Unmute" : "Mute"; color: "#EAF1FA"; font.pixelSize: 11 }
+                                    MouseArea { anchors.fill: parent; onClicked: AndroidBridge.setMediaMuted(!AndroidBridge.mediaMuted) }
+                                }
+                            }
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 8
+                                Text {
+                                    text: "BRI " + Math.round(AndroidBridge.brightness * 100) + "%"
+                                    color: "#D8E2F0"
+                                    font.pixelSize: 12
+                                    Layout.preferredWidth: 70
+                                }
+                                Rectangle {
+                                    width: 34; height: 24; radius: 12; color: "#2D3E57"
+                                    Text { anchors.centerIn: parent; text: "-"; color: "#EAF1FA"; font.pixelSize: 14 }
+                                    MouseArea { anchors.fill: parent; onClicked: AndroidBridge.setBrightness(AndroidBridge.brightness - 0.1) }
+                                }
+                                Rectangle {
+                                    width: 34; height: 24; radius: 12; color: "#2D3E57"
+                                    Text { anchors.centerIn: parent; text: "+"; color: "#EAF1FA"; font.pixelSize: 14 }
+                                    MouseArea { anchors.fill: parent; onClicked: AndroidBridge.setBrightness(AndroidBridge.brightness + 0.1) }
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    horizontalAlignment: Text.AlignRight
+                                    text: "RAM " + Math.round(AndroidBridge.memUsedMb / 1024 * 10) / 10 + "/" + Math.round(AndroidBridge.memTotalMb / 1024) + "G  DSK " + Math.round(AndroidBridge.storageUsedGb) + "/" + Math.round(AndroidBridge.storageTotalGb) + "G"
+                                    color: "#8FA4C2"
+                                    font.pixelSize: 10
+                                }
+                            }
+                        }
+                    }
+
+                    // Notifications Status & Preview
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 74
+                        radius: 18
+                        color: "#1B2534"
+                        border.color: "#2C3C53"
+                        border.width: 1
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 10
+                            spacing: 4
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                Text {
+                                    text: "Notifications (" + AndroidBridge.notifications.length + ")"
+                                    color: "#D8E2F0"
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                    Layout.fillWidth: true
+                                }
+                                Text {
+                                    text: AndroidBridge.notificationAccessGranted ? "Granted" : "Grant Access"
+                                    color: AndroidBridge.notificationAccessGranted ? "#8CD6A8" : "#F3B07A"
+                                    font.pixelSize: 11
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        anchors.margins: -4
+                                        onClicked: AndroidBridge.openNotificationAccessSettings()
+                                    }
+                                }
+                            }
+
+                            Repeater {
+                                model: AndroidBridge.notifications.slice(0, 2)
+                                Text {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    text: (modelData.appName ? modelData.appName + ": " : "") + (modelData.title || modelData.body || "")
+                                    color: "#9FB0C7"
+                                    font.pixelSize: 11
+                                }
+                            }
+
+                            Text {
+                                visible: AndroidBridge.notifications.length === 0
+                                text: AndroidBridge.notificationAccessGranted ? "No active notifications" : "Enable notification access to show alerts"
+                                color: "#6E829D"
+                                font.pixelSize: 11
+                            }
+                        }
+                    }
+
+                    // Installed Apps Grid
                     GridView {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
                         cellWidth: Math.floor(width / 4)
-                        cellHeight: 92
+                        cellHeight: 88
                         model: AndroidBridge.installedApps
 
                         delegate: Item {
@@ -265,18 +419,18 @@ ShellRoot {
 
                             Column {
                                 anchors.centerIn: parent
-                                spacing: 6
+                                spacing: 5
 
                                 Image {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    width: 48
-                                    height: 48
+                                    width: 46
+                                    height: 46
                                     source: "image://appicon/" + modelData.packageName
                                     asynchronous: true
                                 }
 
                                 Text {
-                                    width: 78
+                                    width: 76
                                     horizontalAlignment: Text.AlignHCenter
                                     elide: Text.ElideRight
                                     text: modelData.label
