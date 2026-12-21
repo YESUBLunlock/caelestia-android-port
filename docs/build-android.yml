@@ -53,7 +53,6 @@ jobs:
           host: linux
           target: desktop
           arch: linux_gcc_64
-          dir: ${{ runner.temp }}/qt-host
           modules: qtshadertools qtmultimedia
           set-env: false
 
@@ -70,7 +69,12 @@ jobs:
       - name: Configure and build APK (${{ matrix.variant }})
         run: |
           export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/${{ env.ANDROID_NDK_VERSION }}"
-          export QT_HOST_PATH="${{ runner.temp }}/qt-host/${{ env.QT_VERSION }}/gcc_64"
+          if [ -z "$QT_HOST_PATH" ] || [ ! -x "$QT_HOST_PATH/bin/qmake6" ]; then
+            QMAKE_HOST="$(find "$(dirname "$GITHUB_WORKSPACE")" "$RUNNER_TEMP" -maxdepth 5 -path '*gcc_64/bin/qmake6' 2>/dev/null | head -n 1)"
+            export QT_HOST_PATH="$(dirname "$(dirname "$QMAKE_HOST")")"
+          fi
+          echo "QT_ROOT_DIR=$QT_ROOT_DIR"
+          echo "QT_HOST_PATH=$QT_HOST_PATH"
           test -x "$QT_HOST_PATH/bin/qmake6"
           cmake -S app -B "build-${{ matrix.variant }}" -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake" \
