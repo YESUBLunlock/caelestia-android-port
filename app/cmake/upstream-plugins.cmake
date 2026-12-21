@@ -90,6 +90,7 @@ endfunction()
 qt_add_qml_module(caelestia-core
     URI Caelestia
     VERSION 1.0
+    STATIC
     SOURCES
         "${UPSTREAM_DIR}/plugin/src/Caelestia/cutils.cpp"
         "${UPSTREAM_DIR}/plugin/src/Caelestia/cutils.hpp"
@@ -118,6 +119,7 @@ target_link_libraries(caelestia-core PUBLIC
 qt_add_qml_module(caelestia-blobs
     URI Caelestia.Blobs
     VERSION 1.0
+    STATIC
     SOURCES
         "${UPSTREAM_DIR}/plugin/src/Caelestia/Blobs/blobgroup.cpp"
         "${UPSTREAM_DIR}/plugin/src/Caelestia/Blobs/blobgroup.hpp"
@@ -145,6 +147,7 @@ qt_add_shaders(caelestia-blobs "blob_shaders"
 qt_add_qml_module(caelestia-settings
     URI Caelestia.Settings
     VERSION 1.0
+    STATIC
     SOURCES
         "${UPSTREAM_DIR}/plugin/src/Caelestia/Settings/common.cpp"
         "${UPSTREAM_DIR}/plugin/src/Caelestia/Settings/common.hpp"
@@ -180,6 +183,7 @@ target_link_libraries(caelestia-settings PUBLIC
 qt_add_qml_module(caelestia-state
     URI Caelestia.State
     VERSION 1.0
+    STATIC
     SOURCES
         "${UPSTREAM_DIR}/plugin/src/Caelestia/State/common.cpp"
         "${UPSTREAM_DIR}/plugin/src/Caelestia/State/common.hpp"
@@ -195,6 +199,7 @@ target_link_libraries(caelestia-state PUBLIC caelestia-settings caelestia-pch Qt
 qt_add_qml_module(caelestia-config
     URI Caelestia.Config
     VERSION 1.0
+    STATIC
     SOURCES
         "${UPSTREAM_DIR}/plugin/src/Caelestia/Config/common.cpp"
         "${UPSTREAM_DIR}/plugin/src/Caelestia/Config/common.hpp"
@@ -250,12 +255,20 @@ target_link_libraries(caelestia-config PUBLIC
 # 8. Caelestia.I18n
 set_source_files_properties(
     "${UPSTREAM_DIR}/plugin/src/Caelestia/I18n/Tr.qml"
+    PROPERTIES
+        QT_QML_SINGLETON_TYPE TRUE
+        QT_RESOURCE_ALIAS "Tr.qml"
+)
+set_source_files_properties(
     "${UPSTREAM_DIR}/plugin/src/Caelestia/I18n/Units.qml"
-    PROPERTIES QT_QML_SINGLETON_TYPE TRUE
+    PROPERTIES
+        QT_QML_SINGLETON_TYPE TRUE
+        QT_RESOURCE_ALIAS "Units.qml"
 )
 qt_add_qml_module(caelestia-i18n
     URI Caelestia.I18n
     VERSION 1.0
+    STATIC
     SOURCES
         "${UPSTREAM_DIR}/plugin/src/Caelestia/I18n/translator.cpp"
         "${UPSTREAM_DIR}/plugin/src/Caelestia/I18n/translator.hpp"
@@ -275,6 +288,7 @@ target_link_libraries(caelestia-i18n PRIVATE caelestia-util caelestia-config cae
 qt_add_qml_module(caelestia-shaders
     URI Caelestia.Shaders
     VERSION 1.0
+    STATIC
     SOURCES
         "${UPSTREAM_DIR}/plugin/src/Caelestia/Shaders/shaders.hpp"
 )

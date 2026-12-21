@@ -30,6 +30,7 @@ set_source_files_properties(
 qt_add_qml_module(quickshell-wayland
     URI Quickshell.Wayland
     VERSION 1.0
+    STATIC
     SOURCES
         src/wlrlayershell.hpp
         src/wlrlayershell.cpp
@@ -55,6 +56,7 @@ set_source_files_properties(
 qt_add_qml_module(quickshell-core
     URI Quickshell
     VERSION 1.0
+    STATIC
     SOURCES
         src/panelwindow.hpp
         src/panelwindow.cpp
