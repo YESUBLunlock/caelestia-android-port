@@ -1,0 +1,15 @@
+module Caelestia.Services
+singleton SessionManager 1.0 SessionManager.qml
+singleton Cpu 1.0 Cpu.qml
+singleton Gpu 1.0 Gpu.qml
+singleton Memory 1.0 Memory.qml
+singleton Storage 1.0 Storage.qml
+singleton NetworkUsage 1.0 NetworkUsage.qml
+singleton Recorder 1.0 Recorder.qml
+singleton Lyrics 1.0 Lyrics.qml
+CavaProvider 1.0 CavaProvider.qml
+BeatTracker 1.0 BeatTracker.qml
+DiskInfo 1.0 DiskInfo.qml
+HyprExtras 1.0 HyprExtras.qml
+HyprDevices 1.0 HyprDevices.qml
+ServiceRef 1.0 ServiceRef.qml

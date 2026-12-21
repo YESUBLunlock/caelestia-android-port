@@ -1,0 +1,20 @@
+module Quickshell
+# PanelWindow is provided by C++ QML_ELEMENT (src/panelwindow.{hpp,cpp})
+singleton Quickshell 1.0 Quickshell.qml
+singleton DesktopEntries 1.0 DesktopEntries.qml
+ShellRoot 1.0 ShellRoot.qml
+FloatingWindow 1.0 FloatingWindow.qml
+Scope 1.0 Scope.qml
+Singleton 1.0 Singleton.qml
+Variants 1.0 Variants.qml
+LazyLoader 1.0 LazyLoader.qml
+ScriptModel 1.0 ScriptModel.qml
+ShellScreen 1.0 ShellScreen.qml
+QsWindow 1.0 QsWindow.qml
+PersistentProperties 1.0 PersistentProperties.qml
+Region 1.0 Region.qml
+SystemClock 1.0 SystemClock.qml
+DesktopEntry 1.0 DesktopEntry.qml
+CustomShortcut 1.0 CustomShortcut.qml
+QsMenuOpener 1.0 QsMenuOpener.qml
+QsMenuEntry 1.0 QsMenuEntry.qml

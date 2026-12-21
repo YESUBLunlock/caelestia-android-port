@@ -1,0 +1,6 @@
+module Quickshell.Widgets
+IconImage 1.0 IconImage.qml
+ClippingWrapperRectangle 1.0 ClippingWrapperRectangle.qml
+WrapperMouseArea 1.0 WrapperMouseArea.qml
+WrapperItem 1.0 WrapperItem.qml
+WrapperRectangle 1.0 WrapperRectangle.qml

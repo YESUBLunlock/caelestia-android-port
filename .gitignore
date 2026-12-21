@@ -1,0 +1,8 @@
+upstream-shell/
+third_party/
+build-*/
+audit_data.json
+.DS_Store
+*.apk
+__pycache__/
+*.pyc
