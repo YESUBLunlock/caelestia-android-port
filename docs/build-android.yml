@@ -53,6 +53,7 @@ jobs:
           host: linux
           target: desktop
           arch: linux_gcc_64
+          dir: ${{ runner.temp }}/qt-host
           modules: qtshadertools qtmultimedia
           set-env: false
 
@@ -60,7 +61,7 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
-          host: linux
+          host: all_os
           target: android
           arch: android_arm64_v8a
           modules: qtshadertools qtmultimedia
@@ -69,7 +70,8 @@ jobs:
       - name: Configure and build APK (${{ matrix.variant }})
         run: |
           export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/${{ env.ANDROID_NDK_VERSION }}"
-          export QT_HOST_PATH="$(dirname "$(dirname "$(find "$GITHUB_WORKSPACE" -maxdepth 4 -path '*gcc_64/bin/qmake6' | head -n 1)")")"
+          export QT_HOST_PATH="${{ runner.temp }}/qt-host/${{ env.QT_VERSION }}/gcc_64"
+          test -x "$QT_HOST_PATH/bin/qmake6"
           cmake -S app -B "build-${{ matrix.variant }}" -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake" \
             -DANDROID_ABI=arm64-v8a \
